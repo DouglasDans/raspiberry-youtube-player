@@ -43,13 +43,21 @@ sleep 0.5
 # User agent: Samsung Smart TV — recognised by youtube.com/tv as a TV browser
 # ---------------------------------------------------------------------------
 cage -- chromium \
+    --ozone-platform=wayland \
     --kiosk \
     --noerrdialogs \
     --disable-infobars \
     --disable-session-crashed-bubble \
     --disable-restore-session-state \
     --no-first-run \
+    --disable-extensions \
+    --disable-sync \
+    --disable-background-networking \
     --disable-features=TranslateUI \
+    --enable-gpu-rasterization \
+    --ignore-gpu-blocklist \
+    --enable-zero-copy \
+    --disable-dev-shm-usage \
     --user-agent="Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/538.1 (KHTML, like Gecko) SamsungBrowser/3.1 TV Safari/538.1" \
     "https://www.youtube.com/tv"
 
