@@ -49,6 +49,35 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GAMECONTROLLERDB = os.path.join(SCRIPT_DIR, "gamecontrollerdb.txt")
 
 # ---------------------------------------------------------------------------
+# SDL2 standard gamepad constants (SDL_GameControllerButton / Axis)
+# pygame._sdl2.controller does not expose these as module attributes in all
+# versions, so we define them explicitly. These values are fixed in the SDL2
+# spec and will never change.
+# ---------------------------------------------------------------------------
+BUTTON_A             = 0
+BUTTON_B             = 1
+BUTTON_X             = 2
+BUTTON_Y             = 3
+BUTTON_BACK          = 4   # Select / Share / View
+BUTTON_GUIDE         = 5   # PS / Xbox / Home button
+BUTTON_START         = 6
+BUTTON_LEFTSTICK     = 7   # L3
+BUTTON_RIGHTSTICK    = 8   # R3
+BUTTON_LEFTSHOULDER  = 9   # LB / L1
+BUTTON_RIGHTSHOULDER = 10  # RB / R1
+BUTTON_DPAD_UP       = 11
+BUTTON_DPAD_DOWN     = 12
+BUTTON_DPAD_LEFT     = 13
+BUTTON_DPAD_RIGHT    = 14
+
+AXIS_LEFTX           = 0
+AXIS_LEFTY           = 1   # negative = up, positive = down (SDL convention)
+AXIS_RIGHTX          = 2
+AXIS_RIGHTY          = 3
+AXIS_TRIGGERLEFT     = 4
+AXIS_TRIGGERRIGHT    = 5
+
+# ---------------------------------------------------------------------------
 # Tuning
 # ---------------------------------------------------------------------------
 AXIS_THRESHOLD = 0.5   # normalised axis value to trigger a direction
@@ -56,31 +85,30 @@ REPEAT_DELAY   = 0.40  # seconds before hold-repeat kicks in
 REPEAT_RATE    = 0.08  # seconds between repeated taps while held
 
 # ---------------------------------------------------------------------------
-# Button → key mapping  (SDL2 standard button names, not raw indices)
+# Button → key mapping
 # ---------------------------------------------------------------------------
 BUTTON_TO_KEY = {
-    sdl2_ctrl.BUTTON_A:             e.KEY_ENTER,
-    sdl2_ctrl.BUTTON_B:             e.KEY_BACKSPACE,
-    sdl2_ctrl.BUTTON_X:             e.KEY_SPACE,
-    sdl2_ctrl.BUTTON_Y:             e.KEY_F,
-    sdl2_ctrl.BUTTON_LEFTSHOULDER:  e.KEY_J,
-    sdl2_ctrl.BUTTON_RIGHTSHOULDER: e.KEY_L,
-    sdl2_ctrl.BUTTON_LEFTSTICK:     e.KEY_M,
-    sdl2_ctrl.BUTTON_RIGHTSTICK:    e.KEY_S,
-    sdl2_ctrl.BUTTON_DPAD_UP:       e.KEY_UP,
-    sdl2_ctrl.BUTTON_DPAD_DOWN:     e.KEY_DOWN,
-    sdl2_ctrl.BUTTON_DPAD_LEFT:     e.KEY_LEFT,
-    sdl2_ctrl.BUTTON_DPAD_RIGHT:    e.KEY_RIGHT,
+    BUTTON_A:             e.KEY_ENTER,
+    BUTTON_B:             e.KEY_BACKSPACE,
+    BUTTON_X:             e.KEY_SPACE,
+    BUTTON_Y:             e.KEY_F,
+    BUTTON_LEFTSHOULDER:  e.KEY_J,
+    BUTTON_RIGHTSHOULDER: e.KEY_L,
+    BUTTON_LEFTSTICK:     e.KEY_M,
+    BUTTON_RIGHTSTICK:    e.KEY_S,
+    BUTTON_DPAD_UP:       e.KEY_UP,
+    BUTTON_DPAD_DOWN:     e.KEY_DOWN,
+    BUTTON_DPAD_LEFT:     e.KEY_LEFT,
+    BUTTON_DPAD_RIGHT:    e.KEY_RIGHT,
 }
 
 # Only direction keys get hold-repeat
 REPEATABLE = {e.KEY_UP, e.KEY_DOWN, e.KEY_LEFT, e.KEY_RIGHT}
 
 # Left stick axes → (negative_key, positive_key)
-# SDL convention: LEFTY negative = up, positive = down
 AXIS_TO_KEYS = {
-    sdl2_ctrl.AXIS_LEFTX: (e.KEY_LEFT, e.KEY_RIGHT),
-    sdl2_ctrl.AXIS_LEFTY: (e.KEY_UP,   e.KEY_DOWN),
+    AXIS_LEFTX: (e.KEY_LEFT, e.KEY_RIGHT),
+    AXIS_LEFTY: (e.KEY_UP,   e.KEY_DOWN),
 }
 
 ALL_KEYS = sorted(set(BUTTON_TO_KEY.values()))
@@ -208,9 +236,9 @@ def main() -> None:
             elif event.type == pygame.CONTROLLERBUTTONDOWN:
                 btn = event.button
 
-                if btn == sdl2_ctrl.BUTTON_BACK:
+                if btn == BUTTON_BACK:
                     back_held = True
-                if btn == sdl2_ctrl.BUTTON_START:
+                if btn == BUTTON_START:
                     start_held = True
 
                 if back_held and start_held:
@@ -227,9 +255,9 @@ def main() -> None:
             elif event.type == pygame.CONTROLLERBUTTONUP:
                 btn = event.button
 
-                if btn == sdl2_ctrl.BUTTON_BACK:
+                if btn == BUTTON_BACK:
                     back_held = False
-                if btn == sdl2_ctrl.BUTTON_START:
+                if btn == BUTTON_START:
                     start_held = False
 
                 key = BUTTON_TO_KEY.get(btn)
