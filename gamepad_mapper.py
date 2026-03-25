@@ -224,11 +224,21 @@ def main() -> None:
     global _running, _ui
 
     pygame.init()
+
+    # Set env var before sdl2_ctrl.init() so SDL2 loads the file during init.
+    # add_mappings() (called after init) is the preferred API but is missing
+    # in some pygame builds (e.g. pygame 2.6 on Raspberry Pi OS Bookworm).
+    if os.path.exists(GAMECONTROLLERDB):
+        os.environ["SDL_GAMECONTROLLERCONFIG_FILE"] = GAMECONTROLLERDB
+
     sdl2_ctrl.init()
 
     if os.path.exists(GAMECONTROLLERDB):
-        count = sdl2_ctrl.add_mappings(GAMECONTROLLERDB)
-        log.info(f"Loaded gamecontrollerdb ({count} mappings added)")
+        try:
+            count = sdl2_ctrl.add_mappings(GAMECONTROLLERDB)
+            log.info(f"Loaded gamecontrollerdb ({count} mappings added)")
+        except AttributeError:
+            log.info("Loaded gamecontrollerdb via SDL_GAMECONTROLLERCONFIG_FILE (add_mappings unavailable in this pygame build)")
     else:
         log.warning(f"gamecontrollerdb.txt not found at {GAMECONTROLLERDB} — using SDL2 built-in only")
 
