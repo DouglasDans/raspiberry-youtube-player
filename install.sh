@@ -56,6 +56,13 @@ cp "$PROJECT_DIR/gamecontrollerdb.txt" "$SCRIPTS_DIR/"
 cp "$PROJECT_DIR/youtube.sh"           "$SCRIPTS_DIR/"
 chmod +x "$SCRIPTS_DIR/youtube.sh"
 chmod +x "$SCRIPTS_DIR/gamepad_mapper.py"
+
+echo "      Cloning enhanced-h264ify extension..."
+if [[ -d "$SCRIPTS_DIR/h264ify" ]]; then
+    git -C "$SCRIPTS_DIR/h264ify" pull --ff-only -q
+else
+    git clone -q https://github.com/alextrv/enhanced-h264ify "$SCRIPTS_DIR/h264ify"
+fi
 echo "      Done."
 
 # ---------------------------------------------------------------------------

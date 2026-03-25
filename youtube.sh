@@ -43,7 +43,11 @@ sleep 0.5
 # User agent: Samsung Tizen 8.0 (2023 TV) — AppleWebKit/537.36 + Chrome/108
 # matches a real device so YouTube delivers the full Leanback interface.
 # ---------------------------------------------------------------------------
-env XDG_RUNTIME_DIR=/run/user/1000 XCURSOR_SIZE=1 XCURSOR_THEME=invisible cage -- chromium \
+env XDG_RUNTIME_DIR=/run/user/1000 \
+    XCURSOR_SIZE=1 \
+    XCURSOR_THEME=invisible \
+    WLR_NO_HARDWARE_CURSORS=1 \
+    cage -- chromium \
     --ozone-platform=wayland \
     --kiosk \
     --noerrdialogs \
@@ -51,15 +55,15 @@ env XDG_RUNTIME_DIR=/run/user/1000 XCURSOR_SIZE=1 XCURSOR_THEME=invisible cage -
     --disable-session-crashed-bubble \
     --disable-restore-session-state \
     --no-first-run \
-    --disable-extensions \
     --disable-sync \
+    --load-extension="$SCRIPT_DIR/h264ify" \
     --disable-background-networking \
     --disable-features=TranslateUI \
     --ignore-gpu-blocklist \
     --use-gl=egl \
     --enable-gpu-rasterization \
     --enable-zero-copy \
-    --enable-features=CanvasOopRasterization \
+    --enable-features=CanvasOopRasterization,VaapiVideoDecoder \
     --autoplay-policy=no-user-gesture-required \
     --disable-dev-shm-usage \
     --user-agent="Mozilla/5.0 (SMART-TV; Linux; Tizen 8.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/7.0 Chrome/108.0.5359.1 TV Safari/537.36" \
