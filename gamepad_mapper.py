@@ -30,7 +30,7 @@ os.environ["SDL_AUDIODRIVER"] = "dummy"
 
 import pygame
 import pygame._sdl2.controller as sdl2_ctrl
-from evdev import UInput, InputDevice, list_devices, ecodes as e
+from evdev import UInput, ecodes as e
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -118,7 +118,6 @@ ALL_KEYS = sorted(set(BUTTON_TO_KEY.values()))
 # ---------------------------------------------------------------------------
 _running = True
 _ui: UInput = None
-_grabbed_devices: dict = {}   # evdev path → InputDevice
 
 
 def _signal_handler(signum, frame):
@@ -149,53 +148,6 @@ def kill_chromium() -> None:
     except Exception as ex:
         log.error(f"Failed to kill chromium: {ex}")
 
-
-# ---------------------------------------------------------------------------
-# Evdev grab helpers
-# ---------------------------------------------------------------------------
-def _is_gamepad(dev: InputDevice) -> bool:
-    """Return True if the evdev device looks like a gamepad/joystick."""
-    caps = dev.capabilities()
-    return (
-        e.EV_ABS in caps or
-        e.BTN_SOUTH in caps.get(e.EV_KEY, [])
-    )
-
-
-def grab_gamepads() -> None:
-    """Exclusively grab all physical gamepad evdev devices.
-
-    Prevents raw gamepad events from reaching Cage/Wayland while the mapper
-    is translating them to keyboard events. Skips the virtual uinput device
-    created by this daemon.
-    """
-    for path in list_devices():
-        if path in _grabbed_devices:
-            continue
-        try:
-            dev = InputDevice(path)
-            if dev.name == "youtube-tv-gamepad":
-                dev.close()
-                continue
-            if _is_gamepad(dev):
-                dev.grab()
-                _grabbed_devices[path] = dev
-                log.info(f"Grabbed physical gamepad: {dev.name} ({path})")
-            else:
-                dev.close()
-        except Exception as ex:
-            log.debug(f"Could not grab {path}: {ex}")
-
-
-def ungrab_all() -> None:
-    """Release all exclusively grabbed evdev devices."""
-    for dev in _grabbed_devices.values():
-        try:
-            dev.ungrab()
-            dev.close()
-        except Exception:
-            pass
-    _grabbed_devices.clear()
 
 
 # ---------------------------------------------------------------------------
@@ -247,7 +199,6 @@ def main() -> None:
 
     controllers: list = []
     open_all_controllers(controllers)
-    grab_gamepads()
 
     if not controllers:
         log.warning("No controllers detected at startup — waiting for hotplug")
@@ -285,7 +236,6 @@ def main() -> None:
                     c = sdl2_ctrl.Controller(event.device_index)
                     controllers.append(c)
                     log.info(f"Controller connected: {c.name}")
-                    grab_gamepads()
                 except Exception as ex:
                     log.warning(f"Failed to open new controller: {ex}")
 
@@ -376,7 +326,6 @@ def main() -> None:
             pass
     if _ui:
         _ui.close()
-    ungrab_all()
     pygame.quit()
 
 
