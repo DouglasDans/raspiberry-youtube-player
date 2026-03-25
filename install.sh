@@ -28,7 +28,12 @@ echo "      Done."
 # ---------------------------------------------------------------------------
 echo "[2/5] Creating udev rule for /dev/uinput..."
 sudo tee /etc/udev/rules.d/99-uinput.rules > /dev/null <<'EOF'
+# Allow members of 'input' group to create uinput devices
 KERNEL=="uinput", GROUP="input", MODE="0660"
+
+# Classify the virtual keyboard created by gamepad_mapper.py as a keyboard
+# so libinput (and Cage/Wayland) routes its events to the focused window
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="youtube-tv-gamepad", ENV{ID_INPUT}="1", ENV{ID_INPUT_KEYBOARD}="1"
 EOF
 sudo udevadm control --reload-rules
 sudo udevadm trigger
