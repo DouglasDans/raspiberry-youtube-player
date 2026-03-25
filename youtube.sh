@@ -40,9 +40,10 @@ sleep 0.5
 
 # ---------------------------------------------------------------------------
 # Launch Chromium inside Cage
-# User agent: Samsung Smart TV — recognised by youtube.com/tv as a TV browser
+# User agent: Samsung Tizen 8.0 (2023 TV) — AppleWebKit/537.36 + Chrome/108
+# matches a real device so YouTube delivers the full Leanback interface.
 # ---------------------------------------------------------------------------
-cage -- chromium \
+env XDG_RUNTIME_DIR=/run/user/1000 XCURSOR_SIZE=1 XCURSOR_THEME=invisible cage -- chromium \
     --ozone-platform=wayland \
     --kiosk \
     --noerrdialogs \
@@ -55,8 +56,13 @@ cage -- chromium \
     --disable-background-networking \
     --disable-features=TranslateUI \
     --ignore-gpu-blocklist \
+    --use-gl=egl \
+    --enable-gpu-rasterization \
+    --enable-zero-copy \
+    --enable-features=CanvasOopRasterization \
+    --autoplay-policy=no-user-gesture-required \
     --disable-dev-shm-usage \
-    --user-agent="Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/538.1 (KHTML, like Gecko) SamsungBrowser/3.1 TV Safari/538.1" \
+    --user-agent="Mozilla/5.0 (SMART-TV; Linux; Tizen 8.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/7.0 Chrome/108.0.5359.1 TV Safari/537.36" \
     "https://www.youtube.com/tv"
 
 # trap cleanup fires here automatically
