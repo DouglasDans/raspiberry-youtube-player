@@ -50,6 +50,7 @@ env XDG_RUNTIME_DIR=/run/user/1000 \
     cage -- chromium \
     --ozone-platform=wayland \
     --kiosk \
+    --cursor-visible=false  \
     --noerrdialogs \
     --disable-infobars \
     --disable-session-crashed-bubble \
